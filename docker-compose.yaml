@@ -1,0 +1,47 @@
+name: cinemas
+services:
+  cinemas-db:
+    image: mariadb:11.3.2
+    container_name: cinemas-db
+    restart: always
+    environment:
+      MYSQL_USER: $MARIADB_USER
+      MYSQL_PASSWORD: $MARIADB_PASSWORD
+      MYSQL_DATABASE: $MARIADB_DATABASE
+      MYSQL_PORT: 3306
+      MYSQL_ROOT_PASSWORD: $MARIADB_ROOT_PASSWORD
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: [ CMD, healthcheck.sh, --connect, --innodb_initialized ]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+    networks:
+        - network-cinemas
+  cinemas-api:
+    image: cinemas-api
+    container_name: cinemas-api
+    ports:
+      - "8080:8080"
+    depends_on:
+      cinemas-db:
+        condition: service_healthy
+    environment:
+      SPRING_APPLICATION_JSON: '{
+        "spring.application.name": "cinemas",
+        "server.port": "8080",
+        "spring.jpa.hibernate.ddl-auto": "update",
+        "spring.jpa.properties.hibernate.globally_quoted_identifiers": "true",
+        "spring.datasource.url": "jdbc:mariadb://cinemas-db:3306/cinemas",
+        "spring.datasource.username": "cinemas_user",
+        "spring.datasource.password": "cinemas_password",
+        "spring.jpa.database-platform": "org.hibernate.dialect.MariaDBDialect",
+        "logging.level.org.springframework": "INFO",
+        "logging.level.org.hibernate": "INFO"
+      }'
+    networks:
+      - network-cinemas
+networks:
+  network-cinemas:
+    driver: bridge
