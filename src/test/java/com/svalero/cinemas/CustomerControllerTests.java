@@ -4,8 +4,10 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.svalero.cinemas.controller.CustomerController;
 import com.svalero.cinemas.domain.Customer;
+import com.svalero.cinemas.domain.CustomerV2;
 import com.svalero.cinemas.domain.dto.CustomerInDto;
 import com.svalero.cinemas.domain.dto.CustomerOutDto;
+import com.svalero.cinemas.domain.dto.CustomerOutDtoV2;
 import com.svalero.cinemas.exception.CustomerNotFoundException;
 import com.svalero.cinemas.service.CustomerService;
 import org.junit.jupiter.api.Test;
@@ -43,20 +45,20 @@ public class CustomerControllerTests {
     @Autowired
     private ObjectMapper objectMapper;
 
+    // ===================================================================================
+    //                                  TESTS VERSIÓN 1
+    // ===================================================================================
 
-    // TEST GET ALL
     @Test
-    public void testGetAllCustomers() throws Exception {
+    public void testGetAllCustomersV1() throws Exception {
         List<CustomerOutDto> customersOutDto = List.of(
                 new CustomerOutDto(1L, "Juan", "Perez", "Calle A", 0.0, 0.0, LocalDate.of(1990, 1, 1), "juan@mail.com", true, false, false, false, true),
                 new CustomerOutDto(2L, "Maria", "Lopez", "Calle B", 0.0, 0.0, LocalDate.of(1995, 5, 5), "maria@mail.com", false, true, true, false, false)
         );
 
-        // Mockeo la llamada con filtros vacíos (valores por defecto del controller)
         when(customerService.getAll(anyString(), anyString(), anyString())).thenReturn(customersOutDto);
 
-
-        MvcResult result = mockMvc.perform(MockMvcRequestBuilders.get("/customers")
+        MvcResult result = mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/customers")
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andReturn();
@@ -69,9 +71,8 @@ public class CustomerControllerTests {
         assertEquals("Juan", responseList.getFirst().getName());
     }
 
-    // TEST GET BY ID
-    @Test // Caso 200 OK
-    public void testGetUserById() throws Exception {
+    @Test
+    public void testGetUserByIdV1() throws Exception {
         Long customerId = 1L;
         Customer customer = new Customer();
         customer.setId(customerId);
@@ -83,7 +84,7 @@ public class CustomerControllerTests {
 
         when(customerService.get(customerId)).thenReturn(customer);
 
-        mockMvc.perform(MockMvcRequestBuilders.get("/customers/{customerId}", customerId)
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/customers/{customerId}", customerId)
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(result -> {
@@ -94,20 +95,18 @@ public class CustomerControllerTests {
                 });
     }
 
-    // Caso 404 Not Found
     @Test
-    public void testGetUserByIdNotFound() throws Exception {
+    public void testGetUserByIdNotFoundV1() throws Exception {
         Long customerId = 99L;
         when(customerService.get(customerId)).thenThrow(new CustomerNotFoundException("Customer not found"));
 
-        mockMvc.perform(MockMvcRequestBuilders.get("/customers/{customerId}", customerId)
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/customers/{customerId}", customerId)
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isNotFound());
     }
 
-    // TEST GET BY ADVERTISING (Endpoint Extra)
     @Test
-    public void testGetUserByAd() throws Exception {
+    public void testGetUserByAdV1() throws Exception {
         boolean admitsAd = true;
         List<CustomerOutDto> customers = List.of(
                 new CustomerOutDto(1L, "Juan", "Perez", "Calle A", 0.0, 0.0, LocalDate.now(), "juan@mail.com", true, false, false, false, true)
@@ -115,7 +114,7 @@ public class CustomerControllerTests {
 
         when(customerService.getAllAd(admitsAd)).thenReturn(customers);
 
-        mockMvc.perform(MockMvcRequestBuilders.get("/customers/admitsAdvertising/{admitsAdvertising}", admitsAd)
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/customers/admitsAdvertising/{admitsAdvertising}", admitsAd)
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(result -> {
@@ -126,23 +125,14 @@ public class CustomerControllerTests {
                 });
     }
 
-    // TEST POST (ADD USER)
-    @Test // Caso 201 Created
-    public void testAddUser() throws Exception {
-        //Input válido (Cumpliendo @NotBlank y @NotNull)
-        CustomerInDto inputDto = new CustomerInDto();
-        inputDto.setName("Laura");
-        inputDto.setSurname("Gomez");
-        inputDto.setAddress("Avenida Principal");
-        inputDto.setMail("laura@test.com");
-        inputDto.setBirthDate(LocalDate.of(2000, 1, 1));
-        inputDto.setStudent(true);
-        //Output esperado
+    @Test
+    public void testAddUserV1() throws Exception {
+        CustomerInDto inputDto = new CustomerInDto("Laura", "Gomez", "Avenida Principal", LocalDate.of(2000, 1, 1), "laura@test.com", 0.0, 0.0, false, false, true, false, false);
         CustomerOutDto outputDto = new CustomerOutDto(1L, "Laura", "Gomez", "Avenida Principal", 0.0, 0.0, LocalDate.of(2000, 1, 1), "laura@test.com", false, false, true, false, false);
-        //Mock
+
         when(customerService.add(any(CustomerInDto.class))).thenReturn(outputDto);
-        //Ejecución
-        mockMvc.perform(MockMvcRequestBuilders.post("/customers")
+
+        mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/customers")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(inputDto))
                         .accept(MediaType.APPLICATION_JSON))
@@ -154,36 +144,26 @@ public class CustomerControllerTests {
                 });
     }
 
-    // Caso 400 Bad Request
     @Test
-    public void testAddUserBadRequest() throws Exception {
-        // Envio objeto vacío para provocar fallo de validación
+    public void testAddUserBadRequestV1() throws Exception {
         CustomerInDto invalidDto = new CustomerInDto();
 
-        mockMvc.perform(MockMvcRequestBuilders.post("/customers")
+        mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/customers")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(invalidDto))
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isBadRequest());
     }
 
-    // TEST PUT (MODIFY USER)
-    @Test // Caso 200 OK
-    public void testModifyUser() throws Exception {
+    @Test
+    public void testModifyUserV1() throws Exception {
         Long customerId = 1L;
-        //Input válido
-        CustomerInDto inputDto = new CustomerInDto();
-        inputDto.setName("Laura Editada");
-        inputDto.setSurname("Gomez");
-        inputDto.setAddress("Nueva Dirección");
-        inputDto.setMail("laura@test.com");
-        inputDto.setBirthDate(LocalDate.of(2000, 1, 1));
-        //Output esperado
+        CustomerInDto inputDto = new CustomerInDto("Laura Editada", "Gomez", "Nueva Dirección", LocalDate.of(2000, 1, 1), "laura@test.com", 0.0, 0.0, false, false, false, false, false);
         CustomerOutDto outputDto = new CustomerOutDto(customerId, "Laura Editada", "Gomez", "Nueva Dirección", 0.0, 0.0, LocalDate.of(2000, 1, 1), "laura@test.com", false, false, false, false, false);
-        //Mock
+
         when(customerService.modify(eq(customerId), any(CustomerInDto.class))).thenReturn(outputDto);
-        //Ejecución
-        mockMvc.perform(MockMvcRequestBuilders.put("/customers/{customerId}", customerId)
+
+        mockMvc.perform(MockMvcRequestBuilders.put("/api/v1/customers/{customerId}", customerId)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(inputDto))
                         .accept(MediaType.APPLICATION_JSON))
@@ -195,57 +175,221 @@ public class CustomerControllerTests {
                 });
     }
 
-    // Caso 404 Not Found
     @Test
-    public void testModifyUserNotFound() throws Exception {
+    public void testModifyUserNotFoundV1() throws Exception {
         Long customerId = 99L;
-
-        CustomerInDto inputDto = new CustomerInDto();
-        inputDto.setName("Fantasma");
-        inputDto.setSurname("Casper");
-        inputDto.setAddress("Calle 0");
-        inputDto.setMail("ghost@mail.com");
-        inputDto.setBirthDate(LocalDate.now());
+        CustomerInDto inputDto = new CustomerInDto("Fantasma", "Casper", "Calle 0", LocalDate.now(), "ghost@mail.com", 0.0, 0.0, false, false, false, false, false);
 
         doThrow(new CustomerNotFoundException("Customer not found"))
                 .when(customerService).modify(eq(customerId), any(CustomerInDto.class));
 
-        mockMvc.perform(MockMvcRequestBuilders.put("/customers/{customerId}", customerId)
+        mockMvc.perform(MockMvcRequestBuilders.put("/api/v1/customers/{customerId}", customerId)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(inputDto))
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isNotFound());
     }
 
-    // Caso 400 Bad Request
     @Test
-    public void testModifyUserBadRequest() throws Exception {
+    public void testModifyUserBadRequestV1() throws Exception {
         Long customerId = 1L;
-        // Objeto vacío para que salten los @NotBlank/@NotNull
         CustomerInDto invalidDto = new CustomerInDto();
 
-        mockMvc.perform(MockMvcRequestBuilders.put("/customers/{customerId}", customerId)
+        mockMvc.perform(MockMvcRequestBuilders.put("/api/v1/customers/{customerId}", customerId)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(invalidDto))
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isBadRequest());
     }
 
-    // TEST DELETE
-    @Test // Caso 204 No Content
-    public void testDeleteUser() throws Exception {
+    @Test
+    public void testDeleteUserV1() throws Exception {
         Long customerId = 1L;
-        // Mock implícito (doNothing)
-        mockMvc.perform(MockMvcRequestBuilders.delete("/customers/{customerId}", customerId))
+        mockMvc.perform(MockMvcRequestBuilders.delete("/api/v1/customers/{customerId}", customerId))
                 .andExpect(status().isNoContent());
     }
 
-    @Test // Caso 404 Not Found
-    public void testDeleteUserNotFound() throws Exception {
+    @Test
+    public void testDeleteUserNotFoundV1() throws Exception {
         Long customerId = 99L;
+        doThrow(new CustomerNotFoundException("Customer not found")).when(customerService).delete(customerId);
+        mockMvc.perform(MockMvcRequestBuilders.delete("/api/v1/customers/{customerId}", customerId))
+                .andExpect(status().isNotFound());
+    }
+
+
+    // ===================================================================================
+    //                                  TESTS VERSIÓN 2
+    // ===================================================================================
+
+    @Test
+    public void testGetAllCustomersV2() throws Exception {
+        List<CustomerOutDtoV2> customersOutDtoV2 = List.of(
+                new CustomerOutDtoV2(1L, "Juan", "Perez", "Calle A", 0.0, 0.0, LocalDate.of(1990, 1, 1), "juan@mail.com", true, false, false, false, true, LocalDate.now()),
+                new CustomerOutDtoV2(2L, "Maria", "Lopez", "Calle B", 0.0, 0.0, LocalDate.of(1995, 5, 5), "maria@mail.com", false, true, true, false, false, LocalDate.now())
+        );
+
+        when(customerService.getAllV2(anyString(), anyString(), anyString())).thenReturn(customersOutDtoV2);
+
+        MvcResult result = mockMvc.perform(MockMvcRequestBuilders.get("/api/v2/customers")
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        String jsonResponse = result.getResponse().getContentAsString();
+        List<CustomerOutDtoV2> responseList = objectMapper.readValue(jsonResponse, new TypeReference<>(){});
+
+        assertNotNull(responseList);
+        assertEquals(2, responseList.size());
+        assertEquals("Juan", responseList.getFirst().getName());
+        assertNotNull(responseList.getFirst().getRegistrationDate());
+    }
+
+    @Test
+    public void testGetUserByIdV2() throws Exception {
+        Long customerId = 1L;
+        CustomerV2 customer = new CustomerV2();
+        customer.setId(customerId);
+        customer.setName("Carlos");
+        customer.setSurname("Ruiz");
+        customer.setMail("carlos@mail.com");
+        customer.setAddress("Calle C");
+        customer.setBirthDate(LocalDate.now());
+        customer.setRegistrationDate(LocalDate.now());
+
+        when(customerService.getV2(customerId)).thenReturn(customer);
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/v2/customers/{customerId}", customerId)
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(result -> {
+                    String json = result.getResponse().getContentAsString();
+                    CustomerV2 response = objectMapper.readValue(json, CustomerV2.class);
+                    assertEquals("Carlos", response.getName());
+                    assertNotNull(response.getRegistrationDate());
+                });
+    }
+
+    @Test
+    public void testGetUserByIdNotFoundV2() throws Exception {
+        Long customerId = 99L;
+        when(customerService.getV2(customerId)).thenThrow(new CustomerNotFoundException("Customer not found"));
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/v2/customers/{customerId}", customerId)
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    public void testGetUserByAdV2() throws Exception {
+        boolean admitsAd = true;
+        List<CustomerOutDtoV2> customers = List.of(
+                new CustomerOutDtoV2(1L, "Juan", "Perez", "Calle A", 0.0, 0.0, LocalDate.now(), "juan@mail.com", true, false, false, false, true, LocalDate.now())
+        );
+
+        when(customerService.getAllAdV2(admitsAd)).thenReturn(customers);
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/v2/customers/admitsAdvertising/{admitsAdvertising}", admitsAd)
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(result -> {
+                    String json = result.getResponse().getContentAsString();
+                    List<CustomerOutDtoV2> response = objectMapper.readValue(json, new TypeReference<>(){});
+                    assertEquals(1, response.size());
+                    assertEquals(true, response.getFirst().isAdmitsAdvertising());
+                });
+    }
+
+    @Test
+    public void testAddUserV2() throws Exception {
+        CustomerInDto inputDto = new CustomerInDto("Laura", "Gomez", "Avenida Principal", LocalDate.of(2000, 1, 1), "laura@test.com", 0.0, 0.0, false, false, true, false, false);
+        CustomerOutDtoV2 outputDto = new CustomerOutDtoV2(1L, "Laura", "Gomez", "Avenida Principal", 0.0, 0.0, LocalDate.of(2000, 1, 1), "laura@test.com", false, false, true, false, false, LocalDate.now());
+
+        when(customerService.addV2(any(CustomerInDto.class))).thenReturn(outputDto);
+
+        mockMvc.perform(MockMvcRequestBuilders.post("/api/v2/customers")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(inputDto))
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isCreated())
+                .andExpect(result -> {
+                    CustomerOutDtoV2 response = objectMapper.readValue(result.getResponse().getContentAsString(), CustomerOutDtoV2.class);
+                    assertNotNull(response.getId());
+                    assertEquals("Laura", response.getName());
+                    assertNotNull(response.getRegistrationDate());
+                });
+    }
+
+    @Test
+    public void testAddUserBadRequestV2() throws Exception {
+        CustomerInDto invalidDto = new CustomerInDto();
+
+        mockMvc.perform(MockMvcRequestBuilders.post("/api/v2/customers")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(invalidDto))
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testModifyUserV2() throws Exception {
+        Long customerId = 1L;
+        CustomerInDto inputDto = new CustomerInDto("Laura Editada", "Gomez", "Nueva Dirección", LocalDate.of(2000, 1, 1), "laura@test.com", 0.0, 0.0, false, false, false, false, false);
+        CustomerOutDtoV2 outputDto = new CustomerOutDtoV2(customerId, "Laura Editada", "Gomez", "Nueva Dirección", 0.0, 0.0, LocalDate.of(2000, 1, 1), "laura@test.com", false, false, false, false, false, LocalDate.now());
+
+        when(customerService.modifyV2(eq(customerId), any(CustomerInDto.class))).thenReturn(outputDto);
+
+        mockMvc.perform(MockMvcRequestBuilders.put("/api/v2/customers/{customerId}", customerId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(inputDto))
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(result -> {
+                    CustomerOutDtoV2 response = objectMapper.readValue(result.getResponse().getContentAsString(), CustomerOutDtoV2.class);
+                    assertEquals("Laura Editada", response.getName());
+                    assertEquals("Nueva Dirección", response.getAddress());
+                });
+    }
+
+    @Test
+    public void testModifyUserNotFoundV2() throws Exception {
+        Long customerId = 99L;
+        CustomerInDto inputDto = new CustomerInDto("Fantasma", "Casper", "Calle 0", LocalDate.now(), "ghost@mail.com", 0.0, 0.0, false, false, false, false, false);
+
         doThrow(new CustomerNotFoundException("Customer not found"))
-                .when(customerService).delete(customerId);
-        mockMvc.perform(MockMvcRequestBuilders.delete("/customers/{customerId}", customerId))
+                .when(customerService).modifyV2(eq(customerId), any(CustomerInDto.class));
+
+        mockMvc.perform(MockMvcRequestBuilders.put("/api/v2/customers/{customerId}", customerId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(inputDto))
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    public void testModifyUserBadRequestV2() throws Exception {
+        Long customerId = 1L;
+        CustomerInDto invalidDto = new CustomerInDto();
+
+        mockMvc.perform(MockMvcRequestBuilders.put("/api/v2/customers/{customerId}", customerId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(invalidDto))
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testDeleteUserV2() throws Exception {
+        Long customerId = 1L;
+        mockMvc.perform(MockMvcRequestBuilders.delete("/api/v2/customers/{customerId}", customerId))
+                .andExpect(status().isNoContent());
+    }
+
+    @Test
+    public void testDeleteUserNotFoundV2() throws Exception {
+        Long customerId = 99L;
+        doThrow(new CustomerNotFoundException("Customer not found")).when(customerService).deleteV2(customerId);
+        mockMvc.perform(MockMvcRequestBuilders.delete("/api/v2/customers/{customerId}", customerId))
                 .andExpect(status().isNotFound());
     }
 }
