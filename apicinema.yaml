@@ -952,18 +952,16 @@ paths:
           $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalServerError'
-  /customers:
+  /v1/customers:
     get:
+      deprecated: true
       tags:
         - customers
-      summary: Devuelve los clientes registrados
+      summary: Devuelve los clientes registrados (V1)
       description: |
-        Devuelve un listado con los clientes registrados dependiendo de los filtros aplicados
-
+        *DEPRECADO* Devuelve un listado con los clientes registrados dependiendo de los filtros aplicados
+        
         Se puede filtrar a través de cualquier de los filtros indicados: name, address y mail incluso los tres al mismo tiempo
-         - **name**: Filtra por nombre del cliente
-         - **address**: Filtra por direccion del cliente
-         - **mail**: Filtra por direccion de email del cliente
       parameters:
         - name: name
           in: query
@@ -995,45 +993,17 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
     post:
+      deprecated: true
       tags:
         - customers
-      summary: Registra una pelicula
-      description: Da de alta un nuevo cliente según la información facilitada
+      summary: Registra un cliente (V1)
+      description: DEPRECATED Da de alta un nuevo cliente según la información facilitada.
       requestBody:
         description: Detalles del nuevo cliente
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Customer'
-            examples:
-              example1:
-                value:
-                  name: Bego
-                  surname: Bordege
-                  address: Calle Union Jaquesa 4
-                  latitude: 42.5746,
-                  longitude: 0.5484,
-                  birthDate: 1971-11-07
-                  mail: bego@hotmail.es
-                  admitsAdvertising: true
-                  young: false
-                  student: false
-                  senior: false
-                  member: true
-              example2:
-                value:
-                  name: Miguel
-                  surname: Rubio
-                  address: Calle Union Jaquesa 4
-                  latitude: 42.5746,
-                  longitude: 0.5484,
-                  birthDate: 1971-06-08
-                  mail: miguel@hotmail.es
-                  admitsAdvertising: false
-                  young: false
-                  student: false
-                  senior: false
-                  member: true
+              $ref: '#/components/schemas/CustomerInDto'
       responses:
         '201':
           description: Ok
@@ -1041,174 +1011,345 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CustomerOutDto'
-              examples:
-                example1:
-                  value:
-                    id: 1
-                    name: Bego
-                    surname: Bordege
-                    address: Calle Union Jaquesa 4
-                    latitude: 42.5746,
-                    longitude: 0.5484,
-                    birthDate: 1971-11-07
-                    mail: bego@hotmail.es
-                    admitsAdvertising: true
-                    young: false
-                    student: false
-                    senior: false
-                    member: true
-                example2:
-                  value:
-                    id: 2
-                    name: Miguel
-                    surname: Rubio
-                    address: Calle Union Jaquesa 4
-                    latitude: 42.5746,
-                    longitude: 0.5484,
-                    birthDate: 1971-06-08
-                    mail: miguel@hotmail.es
-                    admitsAdvertising: false
-                    young: false
-                    student: false
-                    senior: false
-                    member: true
         '400':
           $ref: '#/components/responses/BadRequest'
         '500':
           $ref: '#/components/responses/InternalServerError'
-  /customers/{customerId}:
+  /v1/customers/{customerId}:
+      get:
+        deprecated: true
+        tags:
+          - customers
+        summary: Detalle de un Cliente (V1)
+        description: DEPRECATED Devuelve los detalles de un cliente por Id
+        parameters:
+          - name: customerId
+            in: path
+            description: Identificador del cliente
+            required: true
+            schema:
+              type: number
+              format: int64
+        responses:
+          '200':
+            description: Ok
+            content:
+              application/json:
+                schema:
+                  $ref: '#/components/schemas/CustomerOutDto'
+          '404':
+            $ref: '#/components/responses/NotFound'
+          '500':
+            $ref: '#/components/responses/InternalServerError'
+      delete:
+        deprecated: true
+        tags:
+          - customers
+        summary: Elimina un cliente (V1)
+        description: DEPRECATED Da de baja un cliente cuyo id se para como parámetro
+        parameters:
+          - name: customerId
+            in: path
+            description: Identificador del cliente
+            required: true
+            schema:
+              type: number
+              format: int64
+        responses:
+          '204':
+            description: No content
+          '404':
+            $ref: '#/components/responses/NotFound'
+          '500':
+            $ref: '#/components/responses/InternalServerError'
+      put:
+        deprecated: true
+        tags:
+          - customers
+        summary: Modifica un cliente (V1)
+        description: DEPRECATED Permite modificar todos los detalles de un cliente
+        parameters:
+          - name: customerId
+            in: path
+            description: Identificador del cliente
+            required: true
+            schema:
+              type: number
+              format: int64
+        requestBody:
+          description: Nuevos detalles del cliente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerInDto'
+        responses:
+          '200':
+            description: Ok
+            content:
+              application/json:
+                schema:
+                  $ref: '#/components/schemas/CustomerOutDto'
+          '400':
+            $ref: '#/components/responses/BadRequest'
+          '404':
+            $ref: '#/components/responses/NotFound'
+          '500':
+            $ref: '#/components/responses/InternalServerError'
+      patch:
+        deprecated: true
+        tags:
+          - customers
+        summary: Modifica Parcialmete un cliente (V1)
+        description: DEPRECATED Permite modificar solo los detalles que se quieran modificar
+        parameters:
+          - name: customerId
+            in: path
+            description: Identificador del cliente
+            required: true
+            schema:
+              type: number
+              format: int64
+        requestBody:
+          description: Nuevos detalles del cliente, actualizacion parcial
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerInDto'
+        responses:
+          '200':
+            description: Ok
+            content:
+              application/json:
+                schema:
+                  $ref: '#/components/schemas/CustomerOutDto'
+          '400':
+            $ref: '#/components/responses/BadRequest'
+          '404':
+            $ref: '#/components/responses/NotFound'
+          '500':
+            $ref: '#/components/responses/InternalServerError'
+  /v1/customers/admitsAdvertising/{admitsAdvertising}:
+      get:
+        deprecated: true
+        tags:
+          - customers
+        summary: Lista de Clientes que admiten publicidad (V1)
+        description: DEPRECATED Devuelve lista de clientes que admite publicidad
+        parameters:
+          - name: admitsAdvertising
+            in: path
+            description: Admite o no publicidad
+            required: true
+            schema:
+              type: boolean
+        responses:
+          '200':
+            description: Ok
+            content:
+              application/json:
+                schema:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/CustomerOutDto'
+          '404':
+            $ref: '#/components/responses/NotFound'
+          '500':
+            $ref: '#/components/responses/InternalServerError'
+  /v2/customers:
     get:
       tags:
         - customers
-      summary: Detalle de un Cliente
-      description: Devuelve los detalles de un cliente por Id
+      summary: Devuelve los clientes registrados (V2)
+      description: |
+        Devuelve un listado con los clientes registrados dependiendo de los filtros aplicados.
+        Esta versión incluye la fecha de registro (registrationDate).
       parameters:
-        - name: customerId
-          in: path
-          description: Identificador del cliente
-          required: true
+        - name: name
+          in: query
+          description: Filtro por nombre del cliente
+          required: false
           schema:
-            type: number
-            format: int64
+            type: string
+        - name: address
+          in: query
+          description: Filtro por direccion del cliente
+          required: false
+          schema:
+            type: string
+        - name: mail
+          in: query
+          description: Filtro por direccion de correo electronico
+          required: false
+          schema:
+            type: string
       responses:
         '200':
           description: Ok
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CustomerOutDto'
-        '404':
-          $ref: '#/components/responses/NotFound'
+                type: array
+                items:
+                  $ref: '#/components/schemas/CustomerOutDtoV2'
         '500':
           $ref: '#/components/responses/InternalServerError'
-    delete:
+    post:
       tags:
         - customers
-      summary: Elimina un cliente
-      description: Da de baja un cliente cuyo id se para como parámetro
-      parameters:
-        - name: customerId
-          in: path
-          description: Identificador del cliente
-          required: true
-          schema:
-            type: number
-            format: int64
-      responses:
-        '204':
-          description: No content
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
-    put:
-      tags:
-        - customers
-      summary: Modifica un cliente
-      description: Permite modificar todos los detalles de un cliente
-      parameters:
-        - name: customerId
-          in: path
-          description: Identificador del cliente
-          required: true
-          schema:
-            type: number
-            format: int64
+      summary: Registra un cliente (V2)
+      description: Da de alta un nuevo cliente. La fecha de registro se generará automáticamente.
       requestBody:
-        description: Nuevos detalles del cliente
+        description: Detalles del nuevo cliente
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/CustomerInDto'
       responses:
-        '200':
+        '201':
           description: Ok
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CustomerOutDto'
+                $ref: '#/components/schemas/CustomerOutDtoV2'
         '400':
           $ref: '#/components/responses/BadRequest'
-        '404':
-          $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalServerError'
-    patch:
-      tags:
-        - customers
-      summary: Modifica Parcialmete un cliente
-      description: Permite modificar solo los detalles que se quieran modificar de una pelicula, actualizacion parcial
-      parameters:
-        - name: customerId
-          in: path
-          description: Identificador del cliente
-          required: true
-          schema:
-            type: number
-            format: int64
-      requestBody:
-        description: Nuevos detalles del cliente, actualizacion parcial
-        content:
-          application/json:
+  /v2/customers/{customerId}:
+      get:
+        tags:
+          - customers
+        summary: Detalle de un Cliente (V2)
+        description: Devuelve los detalles de un cliente por Id, incluyendo registrationDate.
+        parameters:
+          - name: customerId
+            in: path
+            description: Identificador del cliente
+            required: true
             schema:
-              $ref: '#/components/schemas/CustomerInDto'
-      responses:
-        '200':
-          description: Ok
+              type: number
+              format: int64
+        responses:
+          '200':
+            description: Ok
+            content:
+              application/json:
+                schema:
+                  $ref: '#/components/schemas/CustomerOutDtoV2'
+          '404':
+            $ref: '#/components/responses/NotFound'
+          '500':
+            $ref: '#/components/responses/InternalServerError'
+      delete:
+        tags:
+          - customers
+        summary: Elimina un cliente (V2)
+        description: Da de baja un cliente cuyo id se para como parámetro
+        parameters:
+          - name: customerId
+            in: path
+            description: Identificador del cliente
+            required: true
+            schema:
+              type: number
+              format: int64
+        responses:
+          '204':
+            description: No content
+          '404':
+            $ref: '#/components/responses/NotFound'
+          '500':
+            $ref: '#/components/responses/InternalServerError'
+      put:
+        tags:
+          - customers
+        summary: Modifica un cliente (V2)
+        description: Permite modificar los detalles de un cliente. Protege el registrationDate original.
+        parameters:
+          - name: customerId
+            in: path
+            description: Identificador del cliente
+            required: true
+            schema:
+              type: number
+              format: int64
+        requestBody:
+          description: Nuevos detalles del cliente
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CustomerOutDto'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
-  /customers/admitsAdvertising/{admitsAdvertising}:
-    get:
-      tags:
-        - customers
-      summary: Lista de Clientes que admiten publicidad
-      description: Devuelve lista de clientes que admite publicidad
-      parameters:
-        - name: admitsAdvertising
-          in: path
-          description: Admite o no publicidad
-          required: true
-          schema:
-            type: boolean
-      responses:
-        '200':
-          description: Ok
+                $ref: '#/components/schemas/CustomerInDto'
+        responses:
+          '200':
+            description: Ok
+            content:
+              application/json:
+                schema:
+                  $ref: '#/components/schemas/CustomerOutDtoV2'
+          '400':
+            $ref: '#/components/responses/BadRequest'
+          '404':
+            $ref: '#/components/responses/NotFound'
+          '500':
+            $ref: '#/components/responses/InternalServerError'
+      patch:
+        tags:
+          - customers
+        summary: Modifica Parcialmete un cliente (V2)
+        description: Permite modificar solo los detalles que se quieran modificar
+        parameters:
+          - name: customerId
+            in: path
+            description: Identificador del cliente
+            required: true
+            schema:
+              type: number
+              format: int64
+        requestBody:
+          description: Nuevos detalles del cliente, actualizacion parcial
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CustomerOutDto'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
+                $ref: '#/components/schemas/CustomerInDto'
+        responses:
+          '200':
+            description: Ok
+            content:
+              application/json:
+                schema:
+                  $ref: '#/components/schemas/CustomerOutDtoV2'
+          '400':
+            $ref: '#/components/responses/BadRequest'
+          '404':
+            $ref: '#/components/responses/NotFound'
+          '500':
+            $ref: '#/components/responses/InternalServerError'
+  /v2/customers/admitsAdvertising/{admitsAdvertising}:
+      get:
+        tags:
+          - customers
+        summary: Lista de Clientes que admiten publicidad (V2)
+        description: Devuelve lista de clientes que admite publicidad, incluyendo registrationDate.
+        parameters:
+          - name: admitsAdvertising
+            in: path
+            description: Admite o no publicidad
+            required: true
+            schema:
+              type: boolean
+        responses:
+          '200':
+            description: Ok
+            content:
+              application/json:
+                schema:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/CustomerOutDtoV2'
+          '404':
+            $ref: '#/components/responses/NotFound'
+          '500':
+            $ref: '#/components/responses/InternalServerError'
   /rates:
     get:
       tags:
@@ -2079,68 +2220,114 @@ components:
       allOf:
         - $ref: '#/components/schemas/Customer'
     CustomerOutDto:
-      allOf:
-        - type: object
-          properties:
-            id:
-              type: number
-              format: int64
-              description: El identificador del cliente
-            name:
-              type: string
-              description: Nombre del cliente
-            surname:
-              type: string
-              description: Apellidos del cliente
-            address:
-              type: string
-              description: Direccion del cliente
-            latitude:
-              type: number
-              format: double
-              description: Coordenada latitud de la direccion del cliente
-            longitude:
-              type: number
-              format: double
-              description: Coordenada longitud de la direccion del cliente
-            birthDate:
-              type: string
-              format: date
-              description: Fecha de nacimiento del cliente
-            email:
-              type: string
-              description: Direccion de correo electronico del cliente
-            admitsAdvertising:
-              type: boolean
-              description: Admite que le envien publicidad
-            young:
-              type: boolean
-              description: Cliente es joven o tiene carnet joven
-            student:
-              type: boolean
-              description: Cliente es estudiante
-            senior:
-              type: boolean
-              description: Cliente esta Jubilado
-            member:
-              type: boolean
-              description: Cliente es socio
-          example:
-            id: 1
-            name: Bego
-            surname: Bordege
-            address: Calle Union Jaquesa 4
-            latitude: 42.5746,
-            longitude: 0.5484,
-            birthDate: 1971-11-07
-            mail: bego@hotmail.es
-            admitsAdvertising: false
-            young: false
-            student: false
-            senior: false
-            member: false
+      type: object
+      properties:
+        id:
+          type: number
+          format: int64
+          description: El identificador del cliente
+        name:
+          type: string
+          description: Nombre del cliente
+        surname:
+          type: string
+          description: Apellidos del cliente
+        address:
+          type: string
+          description: Direccion del cliente
+        latitude:
+          type: number
+          format: double
+          description: Coordenada latitud de la direccion del cliente
+        longitude:
+          type: number
+          format: double
+          description: Coordenada longitud de la direccion del cliente
+        birthDate:
+          type: string
+          format: date
+          description: Fecha de nacimiento del cliente
+        email:
+          type: string
+          description: Direccion de correo electronico del cliente
+        admitsAdvertising:
+          type: boolean
+          description: Admite que le envien publicidad
+        young:
+          type: boolean
+          description: Cliente es joven o tiene carnet joven
+        student:
+          type: boolean
+          description: Cliente es estudiante
+        senior:
+          type: boolean
+          description: Cliente esta Jubilado
+        member:
+          type: boolean
+          description: Cliente es socio
+      example:
+        id: 1
+        name: Bego
+        surname: Bordege
+        address: Calle Union Jaquesa 4
+        latitude: 42.5746
+        longitude: 0.5484
+        birthDate: "1971-11-07"
+        mail: bego@hotmail.es
+        admitsAdvertising: false
+        young: false
+        student: false
+        senior: false
+        member: false
 
-        - $ref: '#/components/schemas/CustomerOutDto'
+    CustomerV2:
+        allOf:
+          - $ref: '#/components/schemas/Customer'
+          - type: object
+            properties:
+              registrationDate:
+                type: string
+                format: date
+                description: Fecha en la que el cliente fue registrado en el sistema
+        example:
+          name: Bego
+          surname: Bordege
+          address: Calle Union Jaquesa 4
+          latitude: 42.5746
+          longitude: 0.5484
+          birthDate: "1971-11-07"
+          mail: bego@hotmail.es
+          admitsAdvertising: true
+          young: false
+          student: false
+          senior: false
+          member: false
+          registrationDate: "2026-03-21"
+
+    CustomerOutDtoV2:
+        allOf:
+          - $ref: '#/components/schemas/CustomerOutDto'
+          - type: object
+            properties:
+              registrationDate:
+                type: string
+                format: date
+                description: Fecha en la que el cliente fue registrado en el sistema
+        example:
+          id: 1
+          name: Bego
+          surname: Bordege
+          address: Calle Union Jaquesa 4
+          latitude: 42.5746
+          longitude: 0.5484
+          birthDate: "1971-11-07"
+          mail: bego@hotmail.es
+          admitsAdvertising: false
+          young: false
+          student: false
+          senior: false
+          member: false
+          registrationDate: "2026-03-21"
     Rate:
       type: object
       properties:
