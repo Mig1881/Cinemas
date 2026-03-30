@@ -23,14 +23,14 @@ services:
     image: cinemas-api
     container_name: cinemas-api
     ports:
-      - "8080:8080"
+      - "8081:8081"
     depends_on:
       cinemas-db:
         condition: service_healthy
     environment:
       SPRING_APPLICATION_JSON: '{
         "spring.application.name": "cinemas",
-        "server.port": "8080",
+        "server.port": "8081",
         "spring.jpa.hibernate.ddl-auto": "update",
         "spring.jpa.properties.hibernate.globally_quoted_identifiers": "true",
         "spring.datasource.url": "jdbc:mariadb://cinemas-db:3306/cinemas",
