@@ -5,20 +5,23 @@ services:
     container_name: cinemas-db
     restart: always
     environment:
-      MYSQL_USER: $MARIADB_USER
-      MYSQL_PASSWORD: $MARIADB_PASSWORD
-      MYSQL_DATABASE: $MARIADB_DATABASE
+      MYSQL_USER: ${MARIADB_USER}
+      MYSQL_PASSWORD: ${MARIADB_PASSWORD}
+      MYSQL_DATABASE: ${MARIADB_DATABASE}
       MYSQL_PORT: 3306
-      MYSQL_ROOT_PASSWORD: $MARIADB_ROOT_PASSWORD
+      MYSQL_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
     ports:
       - "3306:3306"
+    volumes:
+      - ./init-db:/docker-entrypoint-initdb.d
     healthcheck:
       test: [ CMD, healthcheck.sh, --connect, --innodb_initialized ]
       interval: 5s
       timeout: 3s
       retries: 3
     networks:
-        - network-cinemas
+      - network-cinemas
+
   cinemas-api:
     image: cinemas-api
     container_name: cinemas-api
@@ -28,18 +31,11 @@ services:
       cinemas-db:
         condition: service_healthy
     environment:
-      SPRING_APPLICATION_JSON: '{
-        "spring.application.name": "cinemas",
-        "server.port": "8081",
-        "spring.jpa.hibernate.ddl-auto": "update",
-        "spring.jpa.properties.hibernate.globally_quoted_identifiers": "true",
-        "spring.datasource.url": "jdbc:mariadb://cinemas-db:3306/cinemas",
-        "spring.datasource.username": "cinemas_user",
-        "spring.datasource.password": "cinemas_password",
-        "spring.jpa.database-platform": "org.hibernate.dialect.MariaDBDialect",
-        "logging.level.org.springframework": "INFO",
-        "logging.level.org.hibernate": "INFO"
-      }'
+      SPRING_PROFILES_ACTIVE: prod
+      MARIADB_USER: ${MARIADB_USER}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD}
+      MARIADB_DATABASE: ${MARIADB_DATABASE}
+      DB_HOST: cinemas-db
     networks:
       - network-cinemas
 networks:
