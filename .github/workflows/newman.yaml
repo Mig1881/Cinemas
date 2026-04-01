@@ -10,17 +10,24 @@ jobs:
   newman:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@master
-    - uses: actions/setup-java@v5
-      with:
-        distribution: 'temurin'
-        java-version: '21'
-    - run: mvn package
-    - run: docker build -t cinemas-api .
-    - run: docker compose up -d
-    - run: npm install -g newman
-    - run: newman run -e local.postman_environment.json cinemas_2ev.postman_collection.json
+      - uses: actions/checkout@master
+      - uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+      - run: mvn package
+      - run: docker build -t cinemas-api .
+      - run: docker compose up -d
 
+      - run: sleep 20
 
+      - run: npm install -g newman
+      - run: newman run -e local.postman_environment.json cinemas_2ev.postman_collection.json
 
-
+      - name: Imprimir logs de contenedores en caso de fallo
+        if: failure()
+        run: |
+          echo "=== LOGS DE LA API ==="
+          docker logs cinemas-api
+          echo "=== LOGS DE LA BASE DE DATOS ==="
+          docker logs cinemas-db
