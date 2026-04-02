@@ -7,10 +7,14 @@ import com.svalero.cinemas.domain.Rate;
 import com.svalero.cinemas.domain.dto.RateInDto;
 import com.svalero.cinemas.domain.dto.RateOutDto;
 import com.svalero.cinemas.exception.RateNotFoundException;
+import com.svalero.cinemas.security.JwtUtils;
 import com.svalero.cinemas.service.RateService;
+import com.svalero.cinemas.service.UserDetailsServiceImpl;
 import org.junit.jupiter.api.Test;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -30,7 +34,8 @@ import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@WebMvcTest(RateController.class)
+@WebMvcTest(controllers = RateController.class, excludeAutoConfiguration = {SecurityAutoConfiguration.class})
+@AutoConfigureMockMvc(addFilters = false)
 public class RateControllerTests {
 
     @Autowired
@@ -44,6 +49,12 @@ public class RateControllerTests {
 
     @Autowired
     private ObjectMapper objectMapper;
+
+    @MockitoBean
+    private JwtUtils jwtUtils;
+
+    @MockitoBean
+    private UserDetailsServiceImpl userDetailsService;
 
 
     // TEST GET ALL
