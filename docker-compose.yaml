@@ -23,6 +23,7 @@ services:
       - network-cinemas
 
   cinemas-api:
+    build: .
     image: cinemas-api
     container_name: cinemas-api
     ports:
@@ -36,6 +37,7 @@ services:
       MARIADB_PASSWORD: ${MARIADB_PASSWORD}
       MARIADB_DATABASE: ${MARIADB_DATABASE}
       DB_HOST: cinemas-db
+      JWT_SECRET: ${JWT_SECRET}
     networks:
       - network-cinemas
 networks:
