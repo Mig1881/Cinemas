@@ -9,10 +9,14 @@ import com.svalero.cinemas.domain.dto.CustomerInDto;
 import com.svalero.cinemas.domain.dto.CustomerOutDto;
 import com.svalero.cinemas.domain.dto.CustomerOutDtoV2;
 import com.svalero.cinemas.exception.CustomerNotFoundException;
+import com.svalero.cinemas.security.JwtUtils;
 import com.svalero.cinemas.service.CustomerService;
+import com.svalero.cinemas.service.UserDetailsServiceImpl;
 import org.junit.jupiter.api.Test;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -30,7 +34,8 @@ import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@WebMvcTest(CustomerController.class)
+@WebMvcTest(controllers = CustomerController.class, excludeAutoConfiguration = {SecurityAutoConfiguration.class})
+@AutoConfigureMockMvc(addFilters = false)
 public class CustomerControllerTests {
 
     @Autowired
@@ -44,6 +49,12 @@ public class CustomerControllerTests {
 
     @Autowired
     private ObjectMapper objectMapper;
+
+    @MockitoBean
+    private JwtUtils jwtUtils;
+
+    @MockitoBean
+    private UserDetailsServiceImpl userDetailsService;
 
     // ===================================================================================
     //                                  TESTS VERSIÓN 1

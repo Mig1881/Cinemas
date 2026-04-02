@@ -10,16 +10,25 @@ jobs:
   newman:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@master
+      - uses: actions/checkout@v4
       - uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '21'
+      - name: Crear archivo .env ficticio
+        run: |
+          touch .env
+          echo "MARIADB_ROOT_PASSWORD=rootpassword" >> .env
+          echo "MARIADB_DATABASE=cinemas" >> .env
+          echo "MARIADB_USER=cinemas_user" >> .env
+          echo "MARIADB_PASSWORD=cinemas_password" >> .env
+          echo "JWT_SECRET=FirmaSecretaFicticiaParaGitHubActionsQueSeaMuyLarga123456789" >> .env
+
       - run: mvn package
       - run: docker build -t cinemas-api .
       - run: docker compose up -d
 
-      - run: sleep 20
+      - run: sleep 30
 
       - run: npm install -g newman
       - run: newman run -e local.postman_environment.json cinemas_2ev.postman_collection.json

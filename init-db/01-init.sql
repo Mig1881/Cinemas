@@ -5,6 +5,8 @@ create table `rooms` (`capacity` integer default 0, `opening_date` date not null
 create table `screenings` (`ad_duration_minutes` integer default 5, `has_intermission` bit default FALSE, `subtitled` bit default FALSE, `ticket_price` float(53) not null, `audio_language` varchar(5), `id` bigint not null auto_increment, `movie_id` bigint not null, `room_id` bigint, `screening_time` datetime(6) not null, primary key (`id`)) engine=InnoDB;
 create table `seats` (`last_maintenance_date` date, `price_surcharge` decimal(5,2) default 0.0, `seat_accesible` bit default FALSE, `seat_column` integer not null, `seat_row` integer not null, `id` bigint not null auto_increment, `room_id` bigint, `status` varchar(20) default 'OPERATIONAL', primary key (`id`)) engine=InnoDB;
 create table `tickets` (`final_price_paid` float(53), `scanned` bit default FALSE, `customer_id` bigint, `id` bigint not null auto_increment, `rate_id` bigint, `sale_date` datetime(6), `screening_id` bigint, `seat_id` bigint, `status` varchar(20) default 'ACTIVE', `ticket_code` varchar(255) not null, primary key (`id`)) engine=InnoDB;
+create table `users` (`id` bigint not null auto_increment, `password` varchar(255) not null, `username` varchar(255) not null, primary key (`id`)) engine=InnoDB;
+create table `user_roles` (`user_id` bigint not null, `role` varchar(255)) engine=InnoDB;
 alter table if exists `tickets` add constraint `UK1uwilpha1t5merjgpihwbm14e` unique (`ticket_code`);
 alter table if exists `screenings` add constraint `FK3sx2flvifibi9f7p9wxmh9ion` foreign key (`movie_id`) references `movies` (`id`);
 alter table if exists `screenings` add constraint `FK2ltfud0rnncpc67tovql2xj7u` foreign key (`room_id`) references `rooms` (`id`);
@@ -13,3 +15,5 @@ alter table if exists `tickets` add constraint `FKgkmre8xuwac7xf0aojsas2dm1` for
 alter table if exists `tickets` add constraint `FKo573ilb11sya586iydjxgy6fl` foreign key (`rate_id`) references `rates` (`id`);
 alter table if exists `tickets` add constraint `FKjtchr6p7hd62kaqmjnkviq6c4` foreign key (`screening_id`) references `screenings` (`id`);
 alter table if exists `tickets` add constraint `FK1r11iof3rdp1c3nsqh5j78fml` foreign key (`seat_id`) references `seats` (`id`);
+alter table if exists `users` add constraint `UK_username_unique` unique (`username`);
+alter table if exists `user_roles` add constraint `FK_user_roles_to_users` foreign key (`user_id`) references `users` (`id`);
