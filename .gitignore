@@ -36,3 +36,5 @@ build/
 logs/
 *.log
 .env
+# Ignorar propiedades de desarrollo
+src/main/resources/application-dev.properties
