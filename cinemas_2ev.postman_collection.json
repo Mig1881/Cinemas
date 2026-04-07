@@ -1,10 +1,10 @@
 {
   "info": {
-    "_postman_id": "2428eee0-7122-45ea-a3e6-feb4e8272ca7",
+    "_postman_id": "5f372afe-8b77-4f71-8f39-d8785dcb88af",
     "name": "cinemas_2ev",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "49190331",
-    "_collection_link": "https://go.postman.co/collection/49190331-2428eee0-7122-45ea-a3e6-feb4e8272ca7?source=collection_link"
+    "_collection_link": "https://go.postman.co/collection/49190331-5f372afe-8b77-4f71-8f39-d8785dcb88af?source=collection_link"
   },
   "item": [
     {
@@ -971,6 +971,690 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "rooms",
+      "item": [
+        {
+          "name": "rooms",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"status code is 201\", () => {",
+                  "  pm.expect(pm.response.code).to.eql(201);",
+                  "});",
+                  "",
+                  "pm.test(\"response structure is ok\", () => {",
+                  "  const responseJson = pm.response.json();",
+                  "  pm.expect(responseJson).to.have.property('id');",
+                  "  pm.expect(responseJson).to.have.property('roomName');",
+                  "  pm.expect(responseJson).to.have.property('openingDate');",
+                  "  pm.expect(responseJson).to.have.property('capacity');",
+                  "  pm.expect(responseJson).to.have.property('room3d');",
+                  "  pm.expect(responseJson).to.have.property('roomAtmos');",
+                  "  pm.expect(responseJson).to.have.property('roomLaser');",
+                  "  ",
+                  "  pm.collectionVariables.set(\"movieId\", responseJson.id);",
+                  "  ",
+                  "  pm.expect(responseJson.id).to.be.a('number');",
+                  "  pm.expect(responseJson.roomName).to.be.a('string');",
+                  "  pm.expect(responseJson.openingDate).to.be.a('string');",
+                  "  pm.expect(responseJson.capacity).to.be.a('number');",
+                  "  pm.expect(responseJson.room3d).to.be.a('boolean');",
+                  "  pm.expect(responseJson.roomAtmos).to.be.a('boolean');",
+                  "  pm.expect(responseJson.roomLaser).to.be.a('boolean');",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roomName\": \"{{roomName}}\",\n  \"openingDate\": \"{{openingDate}}\",\n  \"capacity\": {{capacity}},\n  \"room3d\": {{room3d}},\n  \"roomAtmos\": {{roomAtmos}},\n  \"roomLaser\": {{roomLaser}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{HOST}}/rooms",
+              "host": [
+                "{{HOST}}"
+              ],
+              "path": [
+                "rooms"
+              ]
+            },
+            "description": "This is a POST request, submitting data to an API via the request body. This request submits JSON data, and the data is reflected in the response.\n\nA successful POST request typically returns a `200 OK` or `201 Created` response code."
+          },
+          "response": []
+        },
+        {
+          "name": "rooms/{id}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"status code is 200\", () => {\r",
+                  "  pm.expect(pm.response.code).to.eql(200);\r",
+                  "});\r",
+                  "pm.test(\"response structure is ok\", () => {\r",
+                  "  const responseJson = pm.response.json();\r",
+                  "  pm.expect(responseJson).to.have.property('id');\r",
+                  "  pm.expect(responseJson).to.have.property('roomName');\r",
+                  "  pm.expect(responseJson).to.have.property('openingDate');\r",
+                  "  pm.expect(responseJson).to.have.property('capacity');\r",
+                  "  pm.expect(responseJson).to.have.property('room3d');\r",
+                  "  pm.expect(responseJson).to.have.property('roomAtmos');\r",
+                  "  pm.expect(responseJson).to.have.property('roomLaser');\r",
+                  "\r",
+                  "  pm.expect(responseJson.id).to.be.a('number');\r",
+                  "  pm.expect(responseJson.roomName).to.be.a('string');\r",
+                  "  pm.expect(responseJson.openingDate).to.be.a('string');\r",
+                  "  pm.expect(responseJson.capacity).to.be.a('number');\r",
+                  "  pm.expect(responseJson.room3d).to.be.a('boolean');\r",
+                  "  pm.expect(responseJson.roomAtmos).to.be.a('boolean');\r",
+                  "  pm.expect(responseJson.roomLaser).to.be.a('boolean');\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{HOST}}/rooms/1",
+              "host": [
+                "{{HOST}}"
+              ],
+              "path": [
+                "rooms",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "rooms/{id} 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"status code is 404\", () => {\r",
+                  "  pm.expect(pm.response.code).to.eql(404);\r",
+                  "});\r",
+                  "pm.test(\"error message is ok\", () => {\r",
+                  "  const responseText = pm.response.text();\r",
+                  "  pm.expect(responseText).to.eql('Room not found');\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{HOST}}/rooms/999",
+              "host": [
+                "{{HOST}}"
+              ],
+              "path": [
+                "rooms",
+                "999"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "rooms",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"status code is 201\", () => {",
+                  "  pm.expect(pm.response.code).to.eql(201);",
+                  "});",
+                  "",
+                  "pm.test(\"response structure is ok\", () => {",
+                  "  const responseJson = pm.response.json();",
+                  "  pm.expect(responseJson).to.have.property('id');",
+                  "  pm.expect(responseJson).to.have.property('roomName');",
+                  "  pm.expect(responseJson).to.have.property('openingDate');",
+                  "  pm.expect(responseJson).to.have.property('capacity');",
+                  "  pm.expect(responseJson).to.have.property('room3d');",
+                  "  pm.expect(responseJson).to.have.property('roomAtmos');",
+                  "  pm.expect(responseJson).to.have.property('roomLaser');",
+                  "  ",
+                  "  pm.collectionVariables.set(\"movieId\", responseJson.id);",
+                  "  ",
+                  "  pm.expect(responseJson.id).to.be.a('number');",
+                  "  pm.expect(responseJson.roomName).to.be.a('string');",
+                  "  pm.expect(responseJson.openingDate).to.be.a('string');",
+                  "  pm.expect(responseJson.capacity).to.be.a('number');",
+                  "  pm.expect(responseJson.room3d).to.be.a('boolean');",
+                  "  pm.expect(responseJson.roomAtmos).to.be.a('boolean');",
+                  "  pm.expect(responseJson.roomLaser).to.be.a('boolean');",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roomName\": \"{{roomName2}}\",\n  \"openingDate\": \"{{openingDate}}\",\n  \"capacity\": {{capacity2}},\n  \"room3d\": {{room3d}},\n  \"roomAtmos\": {{roomAtmos}},\n  \"roomLaser\": {{roomLaser}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{HOST}}/rooms",
+              "host": [
+                "{{HOST}}"
+              ],
+              "path": [
+                "rooms"
+              ]
+            },
+            "description": "This is a POST request, submitting data to an API via the request body. This request submits JSON data, and the data is reflected in the response.\n\nA successful POST request typically returns a `200 OK` or `201 Created` response code."
+          },
+          "response": []
+        },
+        {
+          "name": "rooms 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const responseJson = pm.response.json();",
+                  "pm.test(\"status code is 400\", () => {",
+                  "  pm.expect(pm.response.code).to.eql(400);",
+                  "});",
+                  "",
+                  "pm.test(\"response structure is ok\", () => {",
+                  "  pm.expect(responseJson).to.have.property('code');",
+                  "  pm.expect(responseJson).to.have.property('message');",
+                  "  pm.expect(responseJson).to.have.property('errorMessages');",
+                  "  pm.expect(responseJson.errorMessages).to.have.property('roomName');",
+                  "});",
+                  "",
+                  "pm.test(\"error values is ok\", () => {",
+                  "  pm.expect(responseJson.code).to.eql(400);",
+                  "  pm.expect(responseJson.message).to.eql('Bad Request');",
+                  "  pm.expect(responseJson.errorMessages.roomName).to.eql('Name Room is a mandatory field');",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"openingDate\": \"{{openingDate}}\",\n  \"capacity\": {{capacity}},\n  \"room3d\": {{room3d}},\n  \"roomAtmos\": {{roomAtmos}},\n  \"roomLaser\": {{roomLaser}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{HOST}}/rooms",
+              "host": [
+                "{{HOST}}"
+              ],
+              "path": [
+                "rooms"
+              ]
+            },
+            "description": "This is a POST request, submitting data to an API via the request body. This request submits JSON data, and the data is reflected in the response.\n\nA successful POST request typically returns a `200 OK` or `201 Created` response code."
+          },
+          "response": []
+        },
+        {
+          "name": "rooms",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"response has two items\", function () {",
+                  "    pm.expect(pm.response.json().length).to.eql(2);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{HOST}}/rooms",
+              "host": [
+                "{{HOST}}"
+              ],
+              "path": [
+                "rooms"
+              ],
+              "query": [
+                {
+                  "key": "room3d",
+                  "value": "0",
+                  "disabled": true
+                },
+                {
+                  "key": "roomAtmos",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "roomLaser",
+                  "value": "1",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "This is a GET request and it is used to \"get\" data from an endpoint. There is no request body for a GET request, but you can use query parameters to help specify the resource you want data on (e.g., in this request, we have `id=1`).\n\nA successful GET response will have a `200 OK` status, and should include some kind of response body - for example, HTML web content or JSON data."
+          },
+          "response": []
+        },
+        {
+          "name": "rooms/{id}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const responseJson = pm.response.json();",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"response structure is ok\", () => {",
+                  "  const responseJson = pm.response.json();",
+                  "  pm.expect(responseJson).to.have.property('id');",
+                  "  pm.expect(responseJson).to.have.property('roomName');",
+                  "  pm.expect(responseJson).to.have.property('openingDate');",
+                  "  pm.expect(responseJson).to.have.property('capacity');",
+                  "  pm.expect(responseJson).to.have.property('room3d');",
+                  "  pm.expect(responseJson).to.have.property('roomAtmos');",
+                  "  pm.expect(responseJson).to.have.property('roomLaser');",
+                  "",
+                  "  pm.expect(responseJson.id).to.be.a('number');",
+                  "  pm.expect(responseJson.roomName).to.be.a('string');",
+                  "  pm.expect(responseJson.openingDate).to.be.a('string');",
+                  "  pm.expect(responseJson.capacity).to.be.a('number');",
+                  "  pm.expect(responseJson.room3d).to.be.a('boolean');",
+                  "  pm.expect(responseJson.roomAtmos).to.be.a('boolean');",
+                  "  pm.expect(responseJson.roomLaser).to.be.a('boolean');",
+                  "});",
+                  "pm.test(\"data has changed\", () => { ",
+                  "    pm.expect(responseJson.roomName).eql(pm.collectionVariables.get(\"changedRoomName\"));",
+                  "});    ",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roomName\": \"{{changedRoomName}}\",\n  \"openingDate\": \"{{openingDate}}\",\n  \"capacity\": {{capacity2}},\n  \"room3d\": {{room3d}},\n  \"roomAtmos\": {{roomAtmos}},\n  \"roomLaser\": {{roomLaser}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{HOST}}/rooms/2",
+              "host": [
+                "{{HOST}}"
+              ],
+              "path": [
+                "rooms",
+                "2"
+              ]
+            },
+            "description": "This is a POST request, submitting data to an API via the request body. This request submits JSON data, and the data is reflected in the response.\n\nA successful POST request typically returns a `200 OK` or `201 Created` response code."
+          },
+          "response": []
+        },
+        {
+          "name": "rooms/{id} 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const responseJson = pm.response.json();",
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"response structure is ok\", () => {",
+                  "  pm.expect(responseJson).to.have.property('code');",
+                  "  pm.expect(responseJson).to.have.property('message');",
+                  "  pm.expect(responseJson).to.have.property('errorMessages');",
+                  "  pm.expect(responseJson.errorMessages).to.have.property('roomName');",
+                  "});",
+                  "",
+                  "pm.test(\"error values is ok\", () => {",
+                  "  pm.expect(responseJson.code).to.eql(400);",
+                  "  pm.expect(responseJson.message).to.eql('Bad Request');",
+                  "  pm.expect(responseJson.errorMessages.roomName).to.eql('Name Room is a mandatory field');",
+                  "});",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"openingDate\": \"{{openingDate}}\",\n  \"capacity\": {{capacity2}},\n  \"room3d\": {{room3d}},\n  \"roomAtmos\": {{roomAtmos}},\n  \"roomLaser\": {{roomLaser}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{HOST}}/rooms/2",
+              "host": [
+                "{{HOST}}"
+              ],
+              "path": [
+                "rooms",
+                "2"
+              ]
+            },
+            "description": "This is a POST request, submitting data to an API via the request body. This request submits JSON data, and the data is reflected in the response.\n\nA successful POST request typically returns a `200 OK` or `201 Created` response code."
+          },
+          "response": []
+        },
+        {
+          "name": "rooms/{id} 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"error message is ok\", () => {",
+                  "  const responseText = pm.response.text();",
+                  "  pm.expect(responseText).to.eql('Room not found');",
+                  "});",
+                  "",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roomName\": \"{{changedRoomName}}\",\n  \"openingDate\": \"{{openingDate}}\",\n  \"capacity\": {{capacity2}},\n  \"room3d\": {{room3d}},\n  \"roomAtmos\": {{roomAtmos}},\n  \"roomLaser\": {{roomLaser}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{HOST}}/rooms/4",
+              "host": [
+                "{{HOST}}"
+              ],
+              "path": [
+                "rooms",
+                "4"
+              ]
+            },
+            "description": "This is a POST request, submitting data to an API via the request body. This request submits JSON data, and the data is reflected in the response.\n\nA successful POST request typically returns a `200 OK` or `201 Created` response code."
+          },
+          "response": []
+        },
+        {
+          "name": "rooms/{id}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const responseJson = pm.response.json();",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"response structure is ok\", () => {",
+                  "  const responseJson = pm.response.json();",
+                  "  pm.expect(responseJson).to.have.property('id');",
+                  "  pm.expect(responseJson).to.have.property('roomName');",
+                  "  pm.expect(responseJson).to.have.property('openingDate');",
+                  "  pm.expect(responseJson).to.have.property('capacity');",
+                  "  pm.expect(responseJson).to.have.property('room3d');",
+                  "  pm.expect(responseJson).to.have.property('roomAtmos');",
+                  "  pm.expect(responseJson).to.have.property('roomLaser');",
+                  "",
+                  "  pm.expect(responseJson.id).to.be.a('number');",
+                  "  pm.expect(responseJson.roomName).to.be.a('string');",
+                  "  pm.expect(responseJson.openingDate).to.be.a('string');",
+                  "  pm.expect(responseJson.capacity).to.be.a('number');",
+                  "  pm.expect(responseJson.room3d).to.be.a('boolean');",
+                  "  pm.expect(responseJson.roomAtmos).to.be.a('boolean');",
+                  "  pm.expect(responseJson.roomLaser).to.be.a('boolean');",
+                  "});",
+                  "pm.test(\"data has changed\", () => { ",
+                  "    pm.expect(responseJson.roomName).eql(pm.collectionVariables.get(\"changedRoomName\"));",
+                  "});    ",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roomName\": \"{{changedRoomName}}\",\n  \"openingDate\": \"{{changedOpeningDate}}\",\n  \"capacity\": {{capacity2}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{HOST}}/rooms/1",
+              "host": [
+                "{{HOST}}"
+              ],
+              "path": [
+                "rooms",
+                "1"
+              ]
+            },
+            "description": "This is a POST request, submitting data to an API via the request body. This request submits JSON data, and the data is reflected in the response.\n\nA successful POST request typically returns a `200 OK` or `201 Created` response code."
+          },
+          "response": []
+        },
+        {
+          "name": "rooms/{id} 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"error message is ok\", () => {",
+                  "  const responseText = pm.response.text();",
+                  "  pm.expect(responseText).to.eql('Room not found');",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roomName\": \"{{changedRoomName}}\",\n  \"openingDate\": \"{{changedOpeningDate}}\",\n  \"capacity\": {{capacity2}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{HOST}}/rooms/999",
+              "host": [
+                "{{HOST}}"
+              ],
+              "path": [
+                "rooms",
+                "999"
+              ]
+            },
+            "description": "This is a POST request, submitting data to an API via the request body. This request submits JSON data, and the data is reflected in the response.\n\nA successful POST request typically returns a `200 OK` or `201 Created` response code."
+          },
+          "response": []
+        },
+        {
+          "name": "rooms/{id}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 204\", function () {\r",
+                  "    pm.response.to.have.status(204);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{HOST}}/rooms/{{roomId}}",
+              "host": [
+                "{{HOST}}"
+              ],
+              "path": [
+                "rooms",
+                "{{roomId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "rooms/{id} 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {\r",
+                  "    pm.response.to.have.status(404);\r",
+                  "});\r",
+                  "pm.test(\"error message is ok\", () => {\r",
+                  "  const responseText = pm.response.text();\r",
+                  "  pm.expect(responseText).to.eql('Room not found');\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{HOST}}/rooms/{{roomId}}",
+              "host": [
+                "{{HOST}}"
+              ],
+              "path": [
+                "rooms",
+                "{{roomId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
     }
   ],
   "auth": {
@@ -1067,6 +1751,53 @@
     {
       "key": "durationMinutes3",
       "value": "0"
+    },
+    {
+      "key": "roomName",
+      "value": "Sala 1"
+    },
+    {
+      "key": "roomName2",
+      "value": "Sala 2"
+    },
+    {
+      "key": "openingDate",
+      "value": "2018-11-11"
+    },
+    {
+      "key": "capacity",
+      "value": "288"
+    },
+    {
+      "key": "capacity2",
+      "value": "202"
+    },
+    {
+      "key": "room3d",
+      "value": "1"
+    },
+    {
+      "key": "roomAtmos",
+      "value": "1"
+    },
+    {
+      "key": "roomLaser",
+      "value": "1"
+    },
+    {
+      "key": "roomId",
+      "value": "2"
+    },
+    {
+      "key": "changedRoomName",
+      "value": "Sala 3"
+    },
+    {
+      "key": "changedOpeningDate",
+      "value": "2025-02-02"
+    },
+    {
+      "value": ""
     }
   ]
 }

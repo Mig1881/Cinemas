@@ -66,7 +66,7 @@ public class RoomService {
 
     // Modificar un usuario
     public RoomOutDto modify(long roomId, RoomInDto roomInDto) throws RoomNotFoundException {
-        Room room = roomRepository.findById(roomId).orElseThrow(CustomerNotFoundException::new);
+        Room room = roomRepository.findById(roomId).orElseThrow(RoomNotFoundException::new);
         modelMapper.map(roomInDto, room);
         roomRepository.save(room);
         return modelMapper.map(room, RoomOutDto.class);
