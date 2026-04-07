@@ -1,6 +1,6 @@
 spring.datasource.url=jdbc:mariadb://localhost:3306/cinemas
-spring.datasource.username=cinemas_user
-spring.datasource.password=cinemas_password
+spring.datasource.username=pon_aqui_tu_usuario
+spring.datasource.password=pon_aqui_tu_password
 spring.jpa.database-platform=org.hibernate.dialect.MariaDBDialect
 
 # En DEV dejamos que Hibernate actualice las tablas
