@@ -1,0 +1,44 @@
+name: cinemas-aws
+services:
+  cinemas-db:
+    image: mariadb:11.3.2
+    container_name: cinemas-db
+    restart: always
+    environment:
+      MYSQL_USER: ${MARIADB_USER}
+      MYSQL_PASSWORD: ${MARIADB_PASSWORD}
+      MYSQL_DATABASE: ${MARIADB_DATABASE}
+      MYSQL_PORT: 3306
+      MYSQL_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./init-db:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: [ CMD, healthcheck.sh, --connect, --innodb_initialized ]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+    networks:
+      - network-cinemas
+
+  cinemas-api:
+    image: mig1881/cinemas-api:latest
+    container_name: cinemas-api
+    ports:
+      - "8081:8081"
+    depends_on:
+      cinemas-db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      MARIADB_USER: ${MARIADB_USER}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD}
+      MARIADB_DATABASE: ${MARIADB_DATABASE}
+      DB_HOST: cinemas-db
+      JWT_SECRET: ${JWT_SECRET}
+    networks:
+      - network-cinemas
+networks:
+  network-cinemas:
+    driver: bridge
