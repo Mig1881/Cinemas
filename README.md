@@ -49,10 +49,39 @@ Docker construirá la imagen de la API directamente desde tu código fuente loca
 docker compose up -d --build
 ```
 3. Producción en AWS (Despliegue con Imagen Remota)
-Diseñado para servidores (EC2). No requiere el código fuente en el servidor, ya que descarga la imagen ya construida desde Docker Hub.
+Diseñado para servidores (EC2). No requiere el código fuente en el servidor, ya que descarga la imagen ya construida desde Docker Hub
+realizada desde Github Actions.
+
+Para que el sistema funcione en AWS, se deben seguir estos pasos manuales, ya que no se clona el repositorio.
+
+Antes de levantar los contenedores, es obligatorio definir las variables en la sesión de la máquina EC2.
 
 ```env
-docker compose -f docker-compose.aws.yaml up -d
+export MARIADB_USER=tu_usuario
+export MARIADB_PASSWORD=tu_password
+export MARIADB_DATABASE=cinemas
+export MARIADB_ROOT_PASSWORD=root_password
+export JWT_SECRET=tu_firma_secreta_pro
+```
+En la máquina EC2, crear manualmente el archivo docker-compose.aws.yaml que apunta a la imagen de Docker Hub
+(mig1881/cinemas-api:latest) y no contiene instrucciones de build.
+
+MariaDB necesita sus tablas para arrancar sin errores. Se debe recrear la estructura de carpetas que espera el contenedor:
+
+Crear carpeta: mkdir init-db
+Crear script: nano init-db/01-init.sql
+Pegar el código SQL de creación de tablas (CREATE TABLE...).
+
+Ahora por ultimo:
+
+Descargar lo nuevo: Traemos la última versión que subió el robot github Actions:
+
+```env
+sudo -E docker-compose -f docker-compose.aws.yaml pull
+```
+Levantar/Reiniciar
+```env
+sudo -E docker-compose -f docker-compose.aws.yaml up -d
 ```
 
 🔒 Seguridad JWT y Postman
