@@ -1,33 +1,94 @@
-# ApiCinema
-Movie API for a Data Access learning activity.
+# 🛡️ ApiCinema
 
-Es una Api de un sistema de venta de entradas de unos multicines. Esta basada en JAVA 21 con el framework springboot 3.5.6 . Dicha Api está pensada para cubrir una primera etapa todas las necesidades de información que puedan tener las aplicaciones que la utilicen para la gestión de la venta de entradas, pudiéndose conectar fácilmente una App de Android, una aplicación Web o una aplicación de escritorio.
+**ApiCinema** es una API REST robusta para la gestión de venta de entradas de multicines.
+Este proyecto ha sido desarrollado como una actividad de aprendizaje avanzada para el Acceso a Datos,
+utilizando tecnologías modernas y siguiendo estándares de seguridad industrial.
 
-Con unas tablas mas se puede expandir fácilmente en una cadena de multicines. Además se pueden añadir en futuras etapas, enlaces con facturación para conectar con programas de contabilidad,
-Para arrancar la aplicación hace falta tener en el equipo una aplicación para gestionar y arrancar contenedores. En caso de Windows utilizamos Docker Desktop.
+🚀 Tecnologías y Requisitos
 
-Es necesario descargar una imagen de mariadb para poder generar un contenedor con una BD de mariaDB(he utilizado la versión 11.3.2.). Antes de ejecutar la aplicación habrá que iniciar la base de datos, para ello he dejado preparado dentro del proyecto, en la raíz del mismo el archivo <u>*docker-compose.dev.yaml*</u>.
-Ahora solo hay que ejecutarlo con las siguientes instrucciones en la consola de comandos:
+Lenguaje: Java 21
+Framework: Spring Boot 3.x
+Base de Datos: MariaDB 11.3.2
+Contenedores: Docker & Docker Desktop
+Seguridad: JSON Web Token (JWT)
+Pruebas: JUnit (Unitarios) y Newman (Integración)
 
-**docker compose -f docker-compose.dev.yaml up -d**
+---
 
-Con esto se crea la base datos cinemas-db en el contenedor.
-Si se quiere permanencia en el archivo <u>*docker-compose.dev.yaml*</u> están comentados un ejemplo de permanencia en un directorio local de un equipo Windows.
+Para ejecutar este proyecto, es necesario disponer de:
+* **Docker Desktop** (en Windows) o Docker Engine (en Linux/Mac).
+* **Maven** (si se desea ejecutar en modo desarrollo manual).
+* **Newman** (si se desea ejecutar la colección de pruebas de integración).
 
-Si se quiere ejecutar la coleccion de test unitarios realizados, ejecutar el siguiente comando:
+### 🔐 Configuración de Seguridad (.env)
+La aplicación utiliza variables de entorno para gestionar credenciales sensibles. Antes de arrancar,
+ crea un archivo **`.env`** en la raíz del proyecto basándote en el archivo `.env.example` incluido:
 
-**mvn test**
+```env
+MARIADB_USER=cinemas_user
+MARIADB_PASSWORD=cinemas_password
+MARIADB_DATABASE=cinemas
+MARIADB_ROOT_PASSWORD=rootpassword
+JWT_SECRET=TuFirmaSecretaSuperSeguraParaDesarrolloLocal123456789
+```
+1. Entorno de Desarrollo (Manual)
+Utiliza este modo si necesitas modificar el código y ver los cambios mediante Hot-Reload.
+```env
+docker compose -f docker-compose.dev.yaml up -d
+```
+```env
+mvn spring-boot:run
+```
+Recuerda renombrar en resources aplication-dev.properties. example a application-dev.properties
+para asegurar el entorno de desarrollo.
 
-Para ejecutar la aplicación:
+2. Producción Local (Docker Completo)
+Docker construirá la imagen de la API directamente desde tu código fuente local. Ideal para pruebas de pre-producción.
 
-**mvn spring-boot:run**
+```env
+docker compose up -d --build
+```
+3. Producción en AWS (Despliegue con Imagen Remota)
+Diseñado para servidores (EC2). No requiere el código fuente en el servidor, ya que descarga la imagen ya construida desde Docker Hub.
 
-Para poder probar los endpoints realizados es necesario contar con Postman. He exportado una colección Postman que permite probar todas las operaciones desarrolladas, esta en el archivo del repositorio llamado *<u>cinema.postman_collection.json</u>* .
+```env
+docker compose -f docker-compose.aws.yaml up -d
+```
 
-Es recomendable ampliar el espacio visual para el terminal dentro de Intelij o en el visor de consola que se utilize, puesto que está implementado un sistema de logs que permite ver la traza por donde pasa el programa y si hay algún error se puede averiguar relativamente facil donde ha fallado.
+🔒 Seguridad JWT y Postman
+La API está protegida mediante JSON Web Token (JWT). Exceptuando los endpoints de registro y login, todos los demás requieren el token de acceso.
 
-Una vez probado pulsando  CTLR + C y despues aceptando terminar el trabajo por lotes se cierra la aplicacion. Es recomendable tambien destruir el contenedor con la siguiente instruccion en consola:
+Optimización en Postman (Recomendado)
+Para evitar copiar y pegar el token manualmente en cada petición, configura tu colección de Postman de la siguiente manera:
+En la petición de Login, ve a la pestaña Scrips y añade:
 
-**docker compose -f docker-compose.dev.yaml down**
+1. En la petición de Login, ve a la pestaña Tests y añade
 
-Saludos¡¡¡
+```env
+const jsonData = pm.response.json();
+pm.collectionVariables.set("token", jsonData.token);
+```
+
+
+2. En la configuración de la Colección, ve a la pestaña Authorization, selecciona Bearer Token y escribe {{token}}.
+
+🧪 Testing y Calidad
+Pruebas Unitarias
+Ejecuta la suite de pruebas locales de Spring Boot:
+```env
+mvn test
+```
+Pruebas de Integración (Newman)
+Para validar el funcionamiento de los endpoints, la seguridad y la persistencia de forma conjunta, utiliza el siguiente
+comando con la API ya levantada:
+
+```env
+newman run -e local.postman_environment.json cinemas_2ev.postman_collection.json
+```
+🛑 Finalización y Limpieza
+Para detener los servicios y limpiar los contenedores:
+
+Desarrollo: docker compose -f docker-compose.dev.yaml down
+
+Producción: docker compose down
+
